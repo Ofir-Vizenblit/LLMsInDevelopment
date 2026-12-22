@@ -16,6 +16,7 @@ def _load_json(path: Path) -> list:
 
 
 def _save_json(path: Path, data: list) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
@@ -71,39 +72,51 @@ def get_upcoming_deadlines(days: int) -> list | str:
 
 @tool
 def add_course(name: str, lecturer: str, credits: int) -> str:
-    '''adds a new course to the courses file, use when the user wants to register a new course'''
+    """Adds a new course to the courses file. Use when the user asks to add or register a new course."""
     if credits <= 0:
-        return "Error: credits must be greater than 0"
-    courses = _load_json(COURSES_FILE)
-    courses.append({
-        "name": name,
-        "lecturer": lecturer,
-        "credits": credits
-    })
-    _save_json(COURSES_FILE, courses)
-    return f"Course '{name}' added successfully"
+        return "Error: credits must be a positive number."
+    try:
+        courses = _load_json(COURSES_FILE)
+        if any(c["name"] == name for c in courses):
+            return f"Error: Course '{name}' already exists. Duplicate courses are not allowed."
+
+        courses.append({
+            "name": name,
+            "lecturer": lecturer,
+            "credits": credits
+        })
+        _save_json(COURSES_FILE, courses)
+        return f"Course '{name}' added successfully."
+    except Exception as e:
+        return f"Error adding course: {e}"
 
 @tool
 def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> str:
-    '''adds a new assignment to assignments file, use when the user asks to add a new task or homework'''
+    """Adds a new assignment to a course (due_date in YYYY-MM-DD format). Use when the user asks to add a homework or assignment."""
     if weight < 0 or weight > 100:
-        return "Error: weight must be between 0 and 100"
+        return "Error: weight must be between 0 and 100."
 
     try:
         date.fromisoformat(due_date)
     except ValueError:
-        return "Error: date must be in YYYY-MM-DD format"
+        return "Error: date must be in YYYY-MM-DD format."
 
-    assignments = _load_json(ASSIGNMENTS_FILE)
-    assignments.append({
-        "course": course_name,
-        "title": title,
-        "due": due_date,
-        "weight": weight
-    })
-    _save_json(ASSIGNMENTS_FILE, assignments)
-    return f"Assignment '{title}' added to '{course_name}'"
+    try:
+        courses = _load_json(COURSES_FILE)
+        if not any(c["name"] == course_name for c in courses):
+            return f"Error: Course '{course_name}' does not exist (exact name match required). Assignment was not added."
 
+        assignments = _load_json(ASSIGNMENTS_FILE)
+        assignments.append({
+            "course": course_name,
+            "title": title,
+            "due": due_date,
+            "weight": weight
+        })
+        _save_json(ASSIGNMENTS_FILE, assignments)
+        return f"Assignment '{title}' added to '{course_name}'."
+    except Exception as e:
+        return f"Error adding assignment: {e}"
 @tool
 def add_note(course_name: str, note: str) -> str:
     '''adds a note to a course, use when the user wants to save a reminder or comment for a specific course'''

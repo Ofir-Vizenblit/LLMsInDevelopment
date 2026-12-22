@@ -33,8 +33,12 @@ model = ChatGoogleGenerativeAI(
 agent = create_agent(
     model=model,
     tools=tools,
-    system_prompt="You are a helpful course management assistant, Use the available tools to answer questions and manage the user's courses assignments and notes",
-)
+    system_prompt=(
+        "You are a helpful course management assistant "
+        "Use the available tools to answer questions and manage the user's courses, assignments, and notes "
+        "IMPORTANT: never add a course that already exists and never add an assignment to a course that does not exist "
+        "Always check the existing courses first using get_courses before adding a course or an assignment"
+    ),)
 
 
 def run_prompt(prompt_text: str) -> str:
@@ -63,12 +67,12 @@ def run_prompt(prompt_text: str) -> str:
 
 if __name__ == "__main__":
     test_prompts = [
-        "What courses am I taking?",
-        "Add the course Ethics, lecturer Dr. David Statter, 2 credits",
-        "To the course Ethics add assignment 'Homework 1' due 15.1, weight 10",
+        "What courses do I have?",
+        "Add the course Ethics, taught by Dr. David Statter, 3 credits",
+        "What are my upcoming deadlines in the next 14 days?",
         "Add the course Ethics again",
         "To the course Operating Systems add assignment 'Exercise 1' due 20.1, weight 5",
-        "What is due in the next month?",
+        "Add a note to Data Structures: review trees before the exam",
     ]
 
     for prompt in test_prompts:

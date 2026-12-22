@@ -1,21 +1,4 @@
 [
-  {
-    "course": "AI-Driven Programming",
-    "title": "MCP Exercise",
-    "due": "2027-01-05",
-    "weight": 15
-  },
-  {
-    "course": "Ethics",
-    "title": "Homework 1",
-    "due": "2025-01-15",
-    "weight": 10
-  },
-  {
-    "course": "Operating Systems",
-    "title": "Exercise 1",
-    "due": "2025-01-20",
-    "weight": 5
-  }
-
+  {"course": "AI-Driven Programming", "title": "MCP Exercise",
+   "due": "2027-01-05", "weight": 15}
 ]
