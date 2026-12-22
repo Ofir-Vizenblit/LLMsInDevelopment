@@ -16,17 +16,6 @@
     "title": "Exercise 1",
     "due": "2025-01-20",
     "weight": 5
-  },
-  {
-    "course": "Ethics",
-    "title": "Homework 1",
-    "due": "2025-01-15",
-    "weight": 10
-  },
-  {
-    "course": "Operating Systems",
-    "title": "Exercise 1",
-    "due": "2025-01-20",
-    "weight": 5
   }
+
 ]
