@@ -1,4 +1,32 @@
 [
-  {"name": "AI-Driven Programming", "lecturer": "Keren Kalif", "credits": 3},
-  {"name": "Data Structures", "lecturer": "Dr. Cohen", "credits": 4}
+  {
+    "name": "AI-Driven Programming",
+    "lecturer": "Keren Kalif",
+    "credits": 3
+  },
+  {
+    "name": "Data Structures",
+    "lecturer": "Dr. Cohen",
+    "credits": 4
+  },
+  {
+    "name": "Ethics",
+    "lecturer": "Dr. David Statter",
+    "credits": 2
+  },
+  {
+    "name": "Ethics",
+    "lecturer": "Prof. John Doe",
+    "credits": 3
+  },
+  {
+    "name": "Ethics",
+    "lecturer": "Dr. David Statter",
+    "credits": 2
+  },
+  {
+    "name": "Ethics",
+    "lecturer": "Unknown",
+    "credits": 3
+  }
 ]

@@ -1,6 +1,7 @@
 from pathlib import Path
 import json
 from datetime import date, timedelta
+from langchain_core.tools import tool
 
 DATA_DIR = Path(__file__).parent / "data"
 COURSES_FILE = DATA_DIR / "courses.json"
@@ -18,17 +19,17 @@ def _save_json(path: Path, data: list) -> None:
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
-
+@tool
 def get_today() -> str:
     '''returns the date today in format like this YYYY-MM-DD, use when you need the current date for deadlines'''
     return date.today().isoformat()
 
-
+@tool
 def get_courses() -> list:
     '''returns all courses. use when the user asks what courses exist or before adding an assignment'''
     return _load_json(COURSES_FILE)
 
-
+@tool
 def get_assignments(course_name: str) -> list | str:
     '''returns all assignments for a specific course, use when the user asks about tasks in a specific course'''
     courses = _load_json(COURSES_FILE)
@@ -51,7 +52,7 @@ def get_assignments(course_name: str) -> list | str:
         return f"No assignments found for course {course_name}"
     return result
 
-
+@tool
 def get_upcoming_deadlines(days: int) -> list | str:
     '''gets upcoming assignments for the next X days, use when the user asks about close deadlines'''
     if days < 0:
@@ -68,7 +69,7 @@ def get_upcoming_deadlines(days: int) -> list | str:
         return f"No upcoming deadlines in the next {days} days"
     return upcoming
 
-
+@tool
 def add_course(name: str, lecturer: str, credits: int) -> str:
     '''adds a new course to the courses file, use when the user wants to register a new course'''
     if credits <= 0:
@@ -82,7 +83,7 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
     _save_json(COURSES_FILE, courses)
     return f"Course '{name}' added successfully"
 
-
+@tool
 def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> str:
     '''adds a new assignment to assignments file, use when the user asks to add a new task or homework'''
     if weight < 0 or weight > 100:
@@ -103,7 +104,7 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
     _save_json(ASSIGNMENTS_FILE, assignments)
     return f"Assignment '{title}' added to '{course_name}'"
 
-
+@tool
 def add_note(course_name: str, note: str) -> str:
     '''adds a note to a course, use when the user wants to save a reminder or comment for a specific course'''
     notes = _load_json(NOTES_FILE)
