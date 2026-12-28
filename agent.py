@@ -23,40 +23,7 @@ model = ChatGoogleGenerativeAI(
 )
 
 
-async def run_prompt(agent, prompt_text: str) -> str:
-    print("\n" + "=" * 60)
-    print(f"USER: {prompt_text}")
-
-    result = await agent.ainvoke({"messages": [{"role": "user", "content": prompt_text}]})
-
-    called_tools = []
-    for msg in result["messages"]:
-        if getattr(msg, "tool_calls", None):
-            for tc in msg.tool_calls:
-                called_tools.append(f"{tc['name']}({tc['args']})")
-
-    print("Tools called (in order):")
-    if called_tools:
-        for i, tool_call in enumerate(called_tools, 1):
-            print(f"  {i}. {tool_call}")
-    else:
-        print("  None")
-
-    answer = result["messages"][-1].text
-    print(f"\nLLM:\n{answer}")
-    return answer
-
-
 async def main():
-    test_prompts = [
-        "What courses am I taking?",
-        "Add the course Linear Algebra, taught by Dr. Levi, 2 credits",
-        "To the course Linear Algebra add assignment 'Homework 1' due 15.1, weight 10",
-        "Add the course Linear Algebra again",
-        "To the course Operating Systems add assignment 'Exercise 1' due 20.1, weight 5",
-        "What do I need to submit in the next month?",
-    ]
-
     async with MCPAdapter(SERVER_URL) as adapter:
         tools = await adapter.list_tools()
         agent = create_agent(
@@ -65,8 +32,30 @@ async def main():
             system_prompt=SYSTEM_PROMPT,
         )
 
-        for prompt in test_prompts:
-            await run_prompt(agent, prompt)
+        messages = []
+        print("Course assistant is ready. Type 'exit' to quit.")
+
+        while True:
+            user_input = input("\nYOU: ").strip()
+            if user_input.lower() == "exit":
+                break
+            if not user_input:
+                continue
+
+            messages.append({"role": "user", "content": user_input})
+            print(f"Messages sent to agent: {len(messages)}")
+
+            result = await agent.ainvoke({"messages": messages})
+
+            called_tools = []
+            for msg in result["messages"][len(messages):]:
+                if getattr(msg, "tool_calls", None):
+                    for tc in msg.tool_calls:
+                        called_tools.append(f"{tc['name']}({tc['args']})")
+            print(f"Tools called: {called_tools}")
+
+            messages = result["messages"]
+            print(f"\nLLM:\n{messages[-1].text}")
 
 
 if __name__ == "__main__":
