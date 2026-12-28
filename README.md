@@ -37,7 +37,7 @@ A smart LLM-based course assistant that manages courses, assignments, deadlines,
 4. **Configure your environment variables:**
    Create a `.env` file in the root directory (it is ignored by Git and never committed) and add your API key:
    ```env
-   ANTHROPIC_API_KEY=your-key-here
+   GOOGLE_API_KEY=your-key-here
    ```
    *(If you are using a different provider/model, set the corresponding API key in `.env`.)*
 
