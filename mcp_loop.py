@@ -15,9 +15,8 @@ client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
 
 
 async def run(session: ClientSession, user_prompt: str) -> str:
-    print("\n" + "=" * 60)
     print(f"USER: {user_prompt}")
-    print("=" * 60)
+
 
     mcp_tools = await session.list_tools()
     tools = types.Tool(
@@ -70,7 +69,11 @@ async def run(session: ClientSession, user_prompt: str) -> str:
             result = await session.call_tool(fc.name, args)
             print(f"result.content: {result.content}")
 
-            tool_text = result.content[0].text
+            texts = [block.text for block in result.content]
+            if texts:
+                tool_text = "\n".join(texts)
+            else:
+                tool_text = "No results found"
             print(f"sent to LLM: {tool_text}")
 
             tool_result_parts.append(
