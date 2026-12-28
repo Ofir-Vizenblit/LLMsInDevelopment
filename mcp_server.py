@@ -1,12 +1,13 @@
-from pathlib import Path
+﻿from pathlib import Path
 import json
 from datetime import date, timedelta
-from langchain_core.tools import tool
+from mcp.server import MCPServer
 
 DATA_DIR = Path(__file__).parent / "data"
 COURSES_FILE = DATA_DIR / "courses.json"
 ASSIGNMENTS_FILE = DATA_DIR / "assignments.json"
 NOTES_FILE = DATA_DIR / "notes.json"
+mcp = MCPServer("courses")
 
 def _load_json(path: Path) -> list:
     if not path.exists():
@@ -20,17 +21,18 @@ def _save_json(path: Path, data: list) -> None:
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
-@tool
+@mcp.tool()
 def get_today() -> str:
     '''returns the date today in format like this YYYY-MM-DD, use when you need the current date for deadlines'''
     return date.today().isoformat()
 
-@tool
+
+@mcp.tool()
 def get_courses() -> list:
     '''returns all courses. use when the user asks what courses exist or before adding an assignment'''
     return _load_json(COURSES_FILE)
 
-@tool
+@mcp.tool()
 def get_assignments(course_name: str) -> list | str:
     '''returns all assignments for a specific course, use when the user asks about tasks in a specific course'''
     courses = _load_json(COURSES_FILE)
@@ -53,7 +55,7 @@ def get_assignments(course_name: str) -> list | str:
         return f"No assignments found for course {course_name}"
     return result
 
-@tool
+@mcp.tool()
 def get_upcoming_deadlines(days: int) -> list | str:
     '''gets upcoming assignments for the next X days, use when the user asks about close deadlines'''
     if days < 0:
@@ -70,7 +72,7 @@ def get_upcoming_deadlines(days: int) -> list | str:
         return f"No upcoming deadlines in the next {days} days"
     return upcoming
 
-@tool
+@mcp.tool()
 def add_course(name: str, lecturer: str, credits: int) -> str:
     """Adds a new course to the courses file. Use when the user asks to add or register a new course."""
     if credits <= 0:
@@ -90,7 +92,7 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
     except Exception as e:
         return f"Error adding course: {e}"
 
-@tool
+@mcp.tool()
 def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> str:
     """Adds a new assignment to a course (due_date in YYYY-MM-DD format). Use when the user asks to add a homework or assignment."""
     if weight < 0 or weight > 100:
@@ -117,7 +119,7 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
         return f"Assignment '{title}' added to '{course_name}'."
     except Exception as e:
         return f"Error adding assignment: {e}"
-@tool
+@mcp.tool()
 def add_note(course_name: str, note: str) -> str:
     '''adds a note to a course, use when the user wants to save a reminder or comment for a specific course'''
     notes = _load_json(NOTES_FILE)
@@ -129,13 +131,4 @@ def add_note(course_name: str, note: str) -> str:
     return f"Note added to '{course_name}'"
 
 if __name__ == "__main__":
-    print("Today:", get_today())
-    print("Courses before:", get_courses())
-    print("Add course:", add_course("Operating Systems", "Dr. Levi", 4))
-    print("Courses after:", get_courses())
-    print("Assignments (non-existent):", get_assignments("NoSuchCourse"))
-    print("Upcoming (14 days):", get_upcoming_deadlines(14))
-    print("Add course (invalid credits):", add_course("Test", "Dr. X", -1))
-    print("Add assignment (invalid weight):", add_assignment("Test", "HW1", "2027-01-10", 150))
-    print("Add assignment (bad date):", add_assignment("Test", "HW1", "10-01-2027", 20))
-    print("Add note:", add_note("Test", "Remember to review before the exam"))
+     mcp.run(transport="streamable-http", host="localhost", port=8001)

@@ -58,9 +58,7 @@ client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
 
 
 def run(user_prompt: str) -> str:
-    print("\n" + "=" * 60)
     print(f"USER: {user_prompt}")
-    print("=" * 60)
 
     contents = [
         types.Content(

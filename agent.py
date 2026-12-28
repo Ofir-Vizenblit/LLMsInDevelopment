@@ -38,6 +38,7 @@ agent = create_agent(
         "Use the available tools to answer questions and manage the user's courses, assignments, and notes "
         "IMPORTANT: never add a course that already exists and never add an assignment to a course that does not exist "
         "Always check the existing courses first using get_courses before adding a course or an assignment"
+        "When a date has no year always call get_today first to find the correct year"
     ),)
 
 
@@ -67,12 +68,8 @@ def run_prompt(prompt_text: str) -> str:
 
 if __name__ == "__main__":
     test_prompts = [
-        "What courses do I have?",
-        "Add the course Ethics, taught by Dr. David Statter, 3 credits",
-        "What are my upcoming deadlines in the next 14 days?",
-        "Add the course Ethics again",
-        "To the course Operating Systems add assignment 'Exercise 1' due 20.1, weight 5",
-        "Add a note to Data Structures: review trees before the exam",
+        "What are the assignments in the course AI-Driven Programming?" ,
+        "And when is the first one due?",
     ]
 
     for prompt in test_prompts:
