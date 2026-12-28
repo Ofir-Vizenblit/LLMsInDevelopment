@@ -1,5 +1,7 @@
 import asyncio
 import os
+import sys
+from pathlib import Path
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain.mcp import MCPAdapter
@@ -7,7 +9,16 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 
 load_dotenv()
 
-SERVER_URL = "http://localhost:8001/mcp"
+SERVER_FILE = Path(__file__).parent / "mcp_server.py"
+
+SERVER_CONFIG = {
+    "mcpServers": {
+        "courses": {
+            "command": sys.executable,
+            "args": [str(SERVER_FILE), "stdio"],
+        }
+    }
+}
 
 SYSTEM_PROMPT = (
     "You are a helpful course management assistant "
@@ -24,7 +35,7 @@ model = ChatGoogleGenerativeAI(
 
 
 async def main():
-    async with MCPAdapter(SERVER_URL) as adapter:
+    async with MCPAdapter(SERVER_CONFIG) as adapter:
         tools = await adapter.list_tools()
         agent = create_agent(
             model=model,
