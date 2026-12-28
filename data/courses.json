@@ -13,5 +13,10 @@
     "name": "Ethics",
     "lecturer": "Dr. David Statter",
     "credits": 3
+  },
+  {
+    "name": "Linear Algebra",
+    "lecturer": "Dr. Levi",
+    "credits": 2
   }
 ]

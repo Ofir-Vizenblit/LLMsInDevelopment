@@ -13,7 +13,7 @@ async def main():
 
             print(f"Found {len(result.tools)} tools")
             for tool in result.tools:
-                print("\n" + "=" * 60)
+
                 print(f"Name: {tool.name}")
                 print(f"Description: {tool.description}")
                 print(f"Schema: {tool.input_schema}")
